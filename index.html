@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synology Hub</title>
+  <style>
+    :root {
+      --bg: #070d18;
+      --bg2: #0b1626;
+      --card: #111a28;
+      --card-soft: #0f1926;
+      --card-hover: #182437;
+      --text: #e6edf3;
+      --muted: #a8b4c3;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --warn: #f1c75b;
+      --border: #253145;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1300px 760px at 16% -14%, #1a2a43 0%, transparent 60%),
+        radial-gradient(900px 540px at 92% -18%, #122238 0%, transparent 64%),
+        linear-gradient(165deg, var(--bg2) 0%, var(--bg) 58%);
+      padding: 16px;
+    }
+    .dashboard {
+      width: min(98vw, 2200px);
+      min-height: calc(100vh - 32px);
+      margin: 0 auto;
+      border: 1px solid rgba(66, 88, 116, 0.42);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.012));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .topbar {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(66, 88, 116, 0.4);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(180deg, rgba(16, 24, 37, 0.8), rgba(10, 17, 27, 0.8));
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.1vw, 2.25rem);
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      color: #d6e9ff;
+      background: rgba(31, 111, 235, 0.14);
+      white-space: nowrap;
+    }
+    .pill.ok {
+      border-color: rgba(63, 185, 80, 0.38);
+      background: rgba(63, 185, 80, 0.14);
+      color: #c8f9d0;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2.5fr) minmax(360px, 1fr);
+      gap: 18px;
+      padding: 18px;
+      align-items: start;
+    }
+    .left-column {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+    .section {
+      background: linear-gradient(180deg, rgba(17, 26, 40, 0.95), rgba(13, 21, 33, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.18px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(175px, 1fr));
+      gap: 11px;
+    }
+    .service {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.03)), var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 112px;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+    .service:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: #3f4f69;
+    }
+    .service h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: #f0f6fc;
+    }
+    .service p {
+      margin: 0;
+      line-height: 1.4;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .service code {
+      color: var(--accent);
+      font-size: 0.86rem;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quick-links a {
+      text-decoration: none;
+      font-size: 0.84rem;
+      color: #dbeafe;
+      background: rgba(31, 111, 235, 0.22);
+      border: 1px solid rgba(88, 166, 255, 0.34);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .quick-links a:hover { background: rgba(31, 111, 235, 0.36); }
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(200px, 1fr));
+      gap: 11px;
+    }
+    .ops-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .ops-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: #f0f6fc;
+    }
+    .kv {
+      margin: 0;
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .kv code {
+      color: #cce2ff;
+      font-size: 0.84rem;
+    }
+    .right-column {
+      display: grid;
+      gap: 12px;
+      position: sticky;
+      top: 16px;
+      align-self: start;
+    }
+    .side-card {
+      background: linear-gradient(180deg, rgba(17, 26, 40, 0.96), rgba(13, 21, 33, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .side-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+    }
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .checklist li {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checklist li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(63, 185, 80, 0.7);
+      flex: 0 0 auto;
+    }
+    .checklist.warn li::before {
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(241, 199, 91, 0.75);
+    }
+    .path-list {
+      margin: 0;
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .path-list code {
+      color: #c8ddfa;
+      word-break: break-all;
+    }
+    .bottom {
+      border-top: 1px solid rgba(66, 88, 116, 0.34);
+      padding: 10px 20px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 15px;
+      align-items: center;
+      background: rgba(10, 16, 25, 0.6);
+    }
+    .bottom span { opacity: 0.95; }
+
+    @media (max-width: 1850px) {
+      .service-grid { grid-template-columns: repeat(3, minmax(190px, 1fr)); }
+    }
+    @media (max-width: 1500px) {
+      .workspace { grid-template-columns: 1fr; }
+      .right-column { position: static; }
+      .service-grid { grid-template-columns: repeat(3, minmax(175px, 1fr)); }
+    }
+    @media (max-width: 1080px) {
+      .service-grid { grid-template-columns: repeat(2, minmax(170px, 1fr)); }
+      .ops-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      body { padding: 8px; }
+      .dashboard { width: 100%; min-height: calc(100vh - 16px); }
+      .service-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <h1>Synology Hub</h1>
+        <div class="sub">Ultrawide layout for faster NAS operations and less tab-hunting.</div>
+      </div>
+      <div class="status-group">
+        <div class="pill ok"><span class="dot"></span>NAS target: <code>10.10.10.188</code></div>
+        <div class="pill">Protocol mix: <code>HTTPS / SMB / SSH</code></div>
+        <div class="pill">Updated: <span id="timestamp">—</span></div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="left-column">
+        <section class="section">
+          <div class="section-head">
+            <h2>Core Services</h2>
+            <span class="muted">Primary service entry points</span>
+          </div>
+          <div class="service-grid">
+            <a class="service" href="https://10.10.10.188:5001" target="_blank" rel="noopener noreferrer">
+              <h3>DSM (Secure)</h3>
+              <p>Main Synology interface over HTTPS on <code>:5001</code>.</p>
+            </a>
+            <a class="service" href="http://10.10.10.188:5000" target="_blank" rel="noopener noreferrer">
+              <h3>DSM (HTTP)</h3>
+              <p>Fallback local access endpoint on <code>:5000</code>.</p>
+            </a>
+            <a class="service" href="https://10.10.10.188/drive" target="_blank" rel="noopener noreferrer">
+              <h3>Synology Drive</h3>
+              <p>Document sync, collaboration, and browser file access.</p>
+            </a>
+            <a class="service" href="https://10.10.10.188/photo" target="_blank" rel="noopener noreferrer">
+              <h3>Synology Photos</h3>
+              <p>Photo library and timeline view (if package enabled).</p>
+            </a>
+            <a class="service" href="smb://10.10.10.188/usbshare1-2">
+              <h3>Expansion Share</h3>
+              <p>Open mounted USB storage over SMB.</p>
+            </a>
+            <a class="service" href="ssh://adminsec@10.10.10.188:2222">
+              <h3>SSH (Port 2222)</h3>
+              <p>Terminal access for admin automation workflows.</p>
+            </a>
+            <a class="service" href="https://10.10.10.188:5001/#/signin" target="_blank" rel="noopener noreferrer">
+              <h3>DSM Sign-in</h3>
+              <p>Direct path to login flow on secured DSM UI.</p>
+            </a>
+            <a class="service" href="https://10.10.10.188:5001/webman/index.cgi" target="_blank" rel="noopener noreferrer">
+              <h3>DSM Dashboard</h3>
+              <p>Open Webman directly after successful authentication.</p>
+            </a>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Quick Actions</h2>
+            <span class="muted">High-frequency links and local launch points</span>
+          </div>
+          <div class="quick-links">
+            <a href="file:///Users/dubsf2/Synology-Hub/index.html">Open local file URL</a>
+            <a href="smb://10.10.10.188/usbshare1-2">Open Expansion in Finder</a>
+            <a href="https://10.10.10.188:5001" target="_blank" rel="noopener noreferrer">Open DSM Secure</a>
+            <a href="ssh://adminsec@10.10.10.188:2222">Open SSH target</a>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Operational Context</h2>
+            <span class="muted">Paths and endpoints for scripts and automations</span>
+          </div>
+          <div class="ops-grid">
+            <article class="ops-card">
+              <h3>Network Endpoints</h3>
+              <ul class="kv">
+                <li>DSM HTTPS: <code>10.10.10.188:5001</code></li>
+                <li>DSM HTTP: <code>10.10.10.188:5000</code></li>
+                <li>SMB Share: <code>//10.10.10.188/usbshare1-2</code></li>
+                <li>SSH: <code>adminsec@10.10.10.188:2222</code></li>
+              </ul>
+            </article>
+            <article class="ops-card">
+              <h3>Local Paths</h3>
+              <ul class="kv">
+                <li>Dashboard: <code>/Users/dubsf2/Synology-Hub/index.html</code></li>
+                <li>Mount target: <code>/Volumes/Expansion</code></li>
+                <li>Bookmarks: <code>Brave/Default/Bookmarks</code></li>
+                <li>Purpose: <code>Daily NAS control center</code></li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <aside class="right-column">
+        <article class="side-card">
+          <h3>At a Glance</h3>
+          <ul class="checklist">
+            <li>Dark-mode optimized for long sessions.</li>
+            <li>Service links grouped by frequency.</li>
+            <li>Larger card density for ultrawide screens.</li>
+            <li>Quick actions kept above fold.</li>
+          </ul>
+        </article>
+
+        <article class="side-card">
+          <h3>Daily Flow</h3>
+          <ul class="checklist warn">
+            <li>Start with DSM Secure.</li>
+            <li>Open Expansion share in Finder.</li>
+            <li>Use SSH only for admin tasks.</li>
+            <li>Return here as your central launcher.</li>
+          </ul>
+        </article>
+
+        <article class="side-card">
+          <h3>Reference Paths</h3>
+          <ul class="path-list">
+            <li>Hub file: <code>/Users/dubsf2/Synology-Hub/index.html</code></li>
+            <li>Expected volume: <code>/Volumes/Expansion</code></li>
+            <li>SMB URI: <code>smb://10.10.10.188/usbshare1-2</code></li>
+          </ul>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="bottom">
+      <span>Theme: Dark mode</span>
+      <span>Layout profile: Ultrawide adaptive</span>
+      <span>Goal: Fill horizontal space with actionable information</span>
+    </footer>
+  </main>
+  <script>
+    const el = document.getElementById("timestamp");
+    const now = new Date();
+    el.textContent = now.toLocaleString([], { hour: "2-digit", minute: "2-digit", month: "short", day: "2-digit" });
+  </script>
+</body>
+</html>
